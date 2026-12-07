@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PilotBoard">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0d47a1">
 <title>PilotBoard</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9e7e1;--bar:#fff;--tx:#222;--ln:#8a877c;--bd:#cfcbc0}
@@ -85,6 +92,8 @@ dialog textarea{width:100%;height:200px;font:inherit}
 .c svg{margin-right:3px;color:#444;flex:none}
 .chip2{border-radius:12px;border:0;background:var(--btn)}
 .chip2 button{border:0;border-radius:10px;background:var(--bar)}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
 </style></head>
 <body>
 <div id="top"><div id="warn" style="display:none;background:#c0392b;color:#fff;padding:6px 10px;font-weight:700"></div><div id="tabs"></div><div id="tb"></div></div>
@@ -117,7 +126,7 @@ let sv=0,saveErr=0;
 const nat=()=>window.Android&&Android.saveData;
 function doSave(force){clearTimeout(sv);sv=0;if(!force&&Date.now()-penT<800){sv=setTimeout(doSave,1000);return}S.ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
  try{localStorage.setItem('zad1',j);saveErr=0}catch(e){saveErr=1}
- try{if(nat())Android.saveData(j)}catch(e){}
+ try{if(nat())Android.saveData(j);else dbPut('__S__',j)}catch(e){}
  const w=$('#warn');if(w){w.style.display=saveErr&&!nat()?'block':'none';w.textContent='⚠ Запись НЕ сохраняется: память заполнена. Нажмите 💾 и сохраните копию.'}}
 const save=()=>{clearTimeout(sv);sv=setTimeout(()=>doSave(),2500)};
 window.flushSave=()=>doSave(true);
@@ -137,7 +146,7 @@ Object.assign(T,S.tl||{});const tsave=()=>{S.tl={cp:T.cp,ch:T.ch,wp:T.wp,wh:T.wh
 const REDO=[];function hpush(e){hist.push(e);if(hist.length>300)hist.shift();REDO.length=0}
 let fl=0;function fling(el,vx,vy){cancelAnimationFrame(fl);let t0=performance.now();const step=t=>{const dt=Math.min(32,t-t0);t0=t;const f=Math.pow(.94,dt/16);vx*=f;vy*=f;if(Math.abs(vx)+Math.abs(vy)<.02)return;el.scrollBy(vx*dt,vy*dt);fl=requestAnimationFrame(step)};fl=requestAnimationFrame(step)}
 document.addEventListener('pointerdown',()=>cancelAnimationFrame(fl),true);
-let pinching=false,noTap=0,zq=0,zt=0,penT=0,palmOn=true,palmSet=0,penEr=false,penBtn=0,penDown=0,dbgT=0,EB=null,FIT=1;
+let pinching=false,noTap=0,zq=0,zt=0,penT=0,palmOn=true,palmSet=0,penEr=false,penBtn=0,penDown=0,dbgT=0,EB=null,FIT=1,FD=S.fd!=null?!!S.fd:/iPhone|iPod/.test(navigator.userAgent);
 const penNear=()=>palmOn&&Date.now()-penT<1200;
 setInterval(()=>{if(palmSet&&!penNear()){palmSet=0;$('#sc').style.touchAction=''}},400);
 /* ---------- масштаб (щипок двумя пальцами и кнопки) ---------- */
@@ -237,13 +246,14 @@ const lmove=e=>{
  cv.onpointerdown=e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const t=e.pointerType==='touch';
-  if(t||!['pen','hl','er','lasso'].includes(T.tool)){tp={x:e.clientX,y:e.clientY,m:0,t,tm:performance.now(),vx:0,vy:0};cancelAnimationFrame(fl);return}
+  if((t&&!(FD&&['pen','hl','er','lasso'].includes(T.tool)))||!['pen','hl','er','lasso'].includes(T.tool)){tp={x:e.clientX,y:e.clientY,m:0,t,tm:performance.now(),vx:0,vy:0};cancelAnimationFrame(fl);return}
   begin(e);
  };
  cv.onpointermove=e=>{
   if(tp){tp.m+=Math.abs(e.clientX-tp.x)+Math.abs(e.clientY-tp.y);if(tp.t&&!pinching&&!penNear()){const dx=tp.x-e.clientX,dy=tp.y-e.clientY,nw=performance.now(),dt=Math.max(1,nw-tp.tm);tp.vx=.7*tp.vx+.3*dx/dt;tp.vy=.7*tp.vy+.3*dy/dt;tp.tm=nw;(cv._sc||$('#sc')).scrollBy(dx,dy)}tp.x=e.clientX;tp.y=e.clientY;return}
   
   if(!cur)return;
+  if(pinching&&e.pointerType==='touch'){window.__busy=0;cur=null;paint(cv,get().s);return}
   if(e.pointerType!=='touch'&&isEr(e)!==cur.er){fin();if(e.buttons)begin(e);else return}
   if(cur.lasso){lmove(e);return}
   const x=cur.er?null:cv.getContext('2d'),u=cv._w?cv.width:cv.height;
@@ -545,7 +555,7 @@ async function sharePdf(u8,name,mime){
  mime=mime||'application/pdf';
  if(window.Android&&Android.shareFile){Android.shareFile(await b64(new Blob([u8])),name,mime);return}
  const f=new File([u8],name,{type:mime});
- if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){if(e.name!=='AbortError')throw e}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();
 }
 const PC=new Map();
@@ -576,6 +586,7 @@ async function exportPdf(b,all){
  b.innerHTML=t0;b.disabled=false;
 }
 /* ---------- панель инструментов ---------- */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ICO={
  kbd:'<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
  pen:'<path d="M3 21l3.6-.9L20 6.7a2.1 2.1 0 0 0 0-3l-.7-.7a2.1 2.1 0 0 0-3 0L2.9 15.4 3 21z"/><path d="M14.5 5.5l4 4"/>',
@@ -598,9 +609,10 @@ const ICO={
  clip:'<path d="M21 11l-9.2 9.2a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-9.6 9.6a2 2 0 0 1-2.8-2.8L15 8"/>',
  image:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
  close:'<path d="M6 6l12 12M18 6L6 18"/>',
- ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'};
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.5 16.1a2 2 0 0 1 2.8-2.8L8 15"/>'};
 const ic=(k,z)=>'<svg viewBox="0 0 24 24" width="'+(z||22)+'" height="'+(z||22)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+'</svg>';
-const ICM=Object.fromEntries(Object.entries({'⌨':ic('kbd'),'✒️':ic('pen'),'🖍':ic('hl'),'🧽':ic('er'),'➰':ic('lasso'),'⇅':ic('rows'),'✂':ic('cut'),'⇌':ic('align'),'↶':ic('undo'),'↷':ic('redo'),'☰':ic('list'),'🔍−':ic('zout'),'🔍+':ic('zin'),'↔':ic('fit'),'✋':ic('shield'),'📄 PDF':ic('pdf')+'<span>PDF</span>','💾':ic('save')}).map(([k,v])=>[k.replace(/\uFE0F/g,''),v]));
+const ICM=Object.fromEntries(Object.entries({'⌨':ic('kbd'),'✒️':ic('pen'),'🖍':ic('hl'),'🧽':ic('er'),'➰':ic('lasso'),'⇅':ic('rows'),'✂':ic('cut'),'⇌':ic('align'),'↶':ic('undo'),'↷':ic('redo'),'☰':ic('list'),'🔍−':ic('zout'),'🔍+':ic('zin'),'↔':ic('fit'),'✋':ic('shield'),'✍':ic('hand'),'📄 PDF':ic('pdf')+'<span>PDF</span>','💾':ic('save')}).map(([k,v])=>[k.replace(/\uFE0F/g,''),v]));
 function modernize(){
  document.querySelectorAll('#mtb [data-t]').forEach(b=>{if(ICO[b.dataset.t])b.innerHTML=ic(b.dataset.t)});
  [['mu','undo'],['mr','redo'],['mal','align'],['mcut','cut']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.innerHTML=ic(k)});
@@ -608,7 +620,7 @@ function modernize(){
 }
 function immersive(on){try{
  if(window.Android&&Android.setImmersive)Android.setImmersive(on);
- else if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+ else if(!IOS&&on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
  else if(!on&&document.fullscreenElement)document.exitFullscreen();
 }catch(e){}}
 function ui(){
@@ -656,6 +668,7 @@ function colors(){
  add('🔍−',()=>setZ(S.z/1.15),{title:'Уменьшить'});add('🔍+',()=>setZ(S.z*1.15),{title:'Увеличить'});add('↔',()=>setZ(1),{title:'По ширине экрана'});
  sp();
  const pm=add('✋',()=>{palmOn=!palmOn;pm.classList.toggle('on',palmOn);if(!palmOn){palmSet=0;$('#sc').style.touchAction=''}},{title:'Защита от ладони: пока стилус рядом с экраном, касания руки игнорируются'});pm.classList.add('on');
+ const fb=add('✍',()=>{FD=!FD;S.fd=FD;fb.classList.toggle('on',FD);save()},{title:'Рисовать пальцем (iPhone и планшеты без стилуса)'});fb.classList.toggle('on',FD);
  const pb=add('📄 PDF',()=>pdfPop(pb),{title:'Отправить все листы в PDF'});
  add('💾',()=>backupPop(tb.lastChild),{title:'Резервная копия данных'});
  colors();
@@ -695,4 +708,7 @@ function render(kp){
 }
 let lw=0;const rs=()=>{const w=document.documentElement.clientWidth;if(w!==lw){lw=w;FIT=Math.min(1,w/1300);applyZ();render(1)}};
 modernize();addEventListener('resize',rs);rs();
+idb.then(()=>dbGet('__S__')).then(j=>{if(!j||nat())return;const d=JSON.parse(j);if(d.sheets&&(d.ts||0)>(S.ts||0)+1000){S=d;sheetsFix();compactAll();applyZ();render()}}).catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Android&&location.hostname!=='appassets.androidplatform.net')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
