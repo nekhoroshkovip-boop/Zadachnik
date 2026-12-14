@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-sy
 .sheet{width:calc(100% * var(--zw,1));margin:12px auto;background:#fffefb;color:#222;border:2px solid #222;container-type:inline-size;--fs:clamp(calc(12px*var(--z,1)),1.5cqw,calc(32px*var(--z,1)))}
 .lbl{font-size:11px;color:#888;padding:4px 8px 0}
 #ttl{height:calc(64px*var(--z,1));position:relative;border-bottom:1px dotted var(--ln)}
-.row{display:grid;grid-template-columns:minmax(calc(48px*var(--z,1)),6.2%) minmax(calc(48px*var(--z,1)),6.2%) minmax(calc(46px*var(--z,1)),6%) minmax(calc(38px*var(--z,1)),4.6%) 1fr minmax(calc(70px*var(--z,1)),8%);height:calc(56px*var(--z,1));border-bottom:1px dotted var(--ln)}
+.row{display:grid;grid-template-columns:minmax(calc(48px*var(--z,1)),6.2%) minmax(calc(48px*var(--z,1)),6.2%) minmax(calc(40px*var(--z,1)),4.6%) minmax(calc(38px*var(--z,1)),4.6%) 1fr minmax(calc(70px*var(--z,1)),8%);height:calc(56px*var(--z,1));border-bottom:1px dotted var(--ln)}
 .row.hd{height:calc(46px*var(--z,1));border-bottom:2px solid #222;font-weight:700;text-decoration:underline;position:sticky;top:0;background:#fffefb;z-index:2}
 .c{position:relative;border-right:1px dotted var(--ln);overflow:hidden;display:flex;align-items:center;padding:0 3px;font-size:var(--fs);font-weight:400;color:#111;line-height:1.15;overflow-wrap:anywhere}
 .c:last-child{border-right:0}
@@ -103,16 +103,37 @@ dialog textarea{width:100%;height:200px;font:inherit}
 .chip2 button{border:0;border-radius:10px;background:var(--bar)}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea{-webkit-user-select:text;user-select:text}
+/* ===== современный вид листа ===== */
+#sc{padding:14px 14px 30px;background:linear-gradient(180deg,#e8edf5,#dde4ef)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sc{background:#15171c}}
+.sheet{margin:0 auto;border:0;border-radius:20px;background:#fff;box-shadow:0 10px 34px rgba(25,40,80,.18),0 1px 3px rgba(25,40,80,.12);overflow:clip}
+.lbl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#8b94a7;padding:14px 18px 0;font-weight:600}
+#ttl{border-bottom:1px solid #e8ebf2}
+.row{border-bottom:1px solid #eef0f5}
+.row.hd{border-bottom:1px solid #e1e5ee;background:#f5f7fb;text-decoration:none;font-weight:600;color:#5d667b}
+.c{border-right:1px solid #f3f5f9;padding:3px;background-clip:content-box;border-radius:12px;text-indent:4px}
+.c.ink{padding:3px}
+.hd .c{border-radius:0;padding:0 1px;text-indent:0;color:#5d667b;font-size:clamp(calc(12px*var(--z,1)),1.6cqw,calc(32px*var(--z,1)))}
+.row:not(.hd):nth-child(even){background:#fbfcfe}
+@media (hover:hover){.row:not(.hd):hover{background:#f2f6fd}}
+.an{text-indent:0;left:50%;right:auto;transform:translate(-50%,-50%);width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e8eefb;color:#1c3d8f}
+/* ===== напоминания ===== */
+#rem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.remh{display:flex;align-items:center;gap:8px;flex-basis:100%}
+.remh button,#rem .chip2 button{min-height:36px;border:0;border-radius:10px;background:var(--btn);color:var(--tx);font:inherit;padding:0 12px}
+.chip2.past span{opacity:.55;text-decoration:line-through}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100;background:#1f2430;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0006;max-width:90vw}
+.toast button{border:0;border-radius:8px;background:#fff2;color:#fff;min-height:32px;padding:0 10px}
 </style></head>
 <body>
 <div id="top"><div id="warn" style="display:none;background:#c0392b;color:#fff;padding:6px 10px;font-weight:700"></div><div id="tabs"></div><div id="tb"></div></div>
 <div id="sc"><div class="sheet"><div class="lbl">Наименование направления</div><div id="ttl"></div><div id="grid"></div></div></div>
-<dialog id="dlg"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Дополнительная информация</b><span style="flex:1"></span><button class="dbtn" id="matt" style="margin:0">📎 Вложить файл</button><input type="file" id="mfile" multiple style="display:none"><button class="dbtn" id="mimgb" style="margin:0">🖼 Фото</button><input type="file" id="mimg" accept="image/*" multiple style="display:none"><button class="dbtn" id="mclr" style="margin:0">Очистить</button><button class="dbtn" id="mok" style="margin:0">Готово</button></div><div id="mtb"><button data-t="pen" title="Ручка">✒️</button><button data-t="hl" title="Маркер">🖍</button><button data-t="er" title="Ластик">🧽</button><button data-t="lasso" title="Лассо">➰</button><button data-t="img" title="Картинки: двигать и менять размер">🖼</button><button id="mu" title="Отменить">↶</button><button id="mr" title="Вернуть">↷</button><button id="mal" title="Выровнять">⇌</button><button id="mcut" title="Удалить выделенное">✂</button><span id="mcw"></span><span id="mw"></span></div><div id="att"></div><div id="mwrap"><div id="imgs"></div><canvas id="mcv"></canvas></div></dialog>
+<dialog id="dlg"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Информация и напоминания</b><span style="flex:1"></span><button class="dbtn" id="matt" style="margin:0">📎 Вложить файл</button><input type="file" id="mfile" multiple style="display:none"><button class="dbtn" id="mimgb" style="margin:0">🖼 Фото</button><input type="file" id="mimg" accept="image/*" multiple style="display:none"><button class="dbtn" id="mclr" style="margin:0">Очистить</button><button class="dbtn" id="mok" style="margin:0">Готово</button></div><div id="mtb"><button data-t="pen" title="Ручка">✒️</button><button data-t="hl" title="Маркер">🖍</button><button data-t="er" title="Ластик">🧽</button><button data-t="lasso" title="Лассо">➰</button><button data-t="img" title="Картинки: двигать и менять размер">🖼</button><button id="mu" title="Отменить">↶</button><button id="mr" title="Вернуть">↷</button><button id="mal" title="Выровнять">⇌</button><button id="mcut" title="Удалить выделенное">✂</button><span id="mcw"></span><span id="mw"></span></div><div id="att"></div><div id="rem"></div><div id="mwrap"><div id="imgs"></div><canvas id="mcv"></canvas></div></dialog>
 <dialog id="ref"><b>Шаблоны (по одному значению в строке)</b><p>Исполнители</p><textarea id="lex"></textarea><p>Изделия / направления</p><textarea id="lpr"></textarea>
 <button class="dbtn" id="rok">Сохранить</button></dialog>
 <div id="vs"><div id="vt"></div></div><div id="hs"><div id="ht"></div></div>
 <script>
-const $=s=>document.querySelector(s),COLS=['ex','pr','inf','no','task','due'],HD=['Исп.','Изд.','Для инф.','№','Задача','Срок'];
+const $=s=>document.querySelector(s),COLS=['ex','pr','inf','no','task','due'],HD=['Исп.','Изд.','Инфо','№','Задача','Срок'];
 const PEN=['#222222','#e5192b','#f2d600','#5fd13f','#00e5d4','#a96ae0'],BG={y:'#fff176',r:'#ef9a9a',g:'#a5d6a7'};
 let S={ex:[],pr:[],sheets:[],cur:0,pc:[],fc:[],z:1};
 function loadS(){let a=null,b=null;
@@ -136,6 +157,7 @@ const nat=()=>window.Android&&Android.saveData;
 function doSave(force){clearTimeout(sv);sv=0;if(!force&&Date.now()-penT<800){sv=setTimeout(doSave,1000);return}S.ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
  try{localStorage.setItem('zad1',j);saveErr=0}catch(e){saveErr=1}
  try{if(nat())Android.saveData(j);else dbPut('__S__',j)}catch(e){}
+ try{syncRem()}catch(e){}
  const w=$('#warn');if(w){w.style.display=saveErr&&!nat()?'block':'none';w.textContent='⚠ Запись НЕ сохраняется: память заполнена. Нажмите 💾 и сохраните копию.'}}
 const save=()=>{clearTimeout(sv);sv=setTimeout(()=>doSave(),2500)};
 window.flushSave=()=>doSave(true);
@@ -302,7 +324,7 @@ function inkCell(o){
 const fmt=s=>{const[a,b,c]=s.split('-');return c+'.'+b+'.'+a.slice(2)};
 function col(r,k){
  if(r.fill[k])return r.fill[k];
- if(k==='inf'&&(r.inf.s.length||(r.inf.f&&r.inf.f.length)))return'y';
+ if(k==='inf'&&(r.inf.s.length||(r.inf.f&&r.inf.f.length)||(r.inf.n&&r.inf.n.length)))return'y';
  if(k==='due'&&r.due){const d=Math.round((new Date(r.due+'T00:00')-new Date(new Date().toDateString()))/864e5);if(d<=0)return'r';if(d<=3)return'y'}
  return'';
 }
@@ -401,8 +423,57 @@ function renderImgs(){const box=$('#imgs'),W=$('#mcv').clientWidth||$('#mwrap').
 const NMSG={big:'Файл больше 25 МБ',read:'Не удалось прочитать файл',picker:'Не удалось открыть выбор файла'};
 window.onNativeFile=o=>{if(!M)return;if(!M.f)M.f=[];M.f.push(o);if(isImg(o))placeImg(o);save();renderAtt();renderImgs();growInfo()};
 window.onNativeMsg=t=>msgAtt(NMSG[t]||t,1);
+/* ---------- напоминания ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const LEADS=[[0,'В указанное время'],[15,'За 15 минут'],[60,'За 1 час'],[180,'За 3 часа'],[1440,'За 1 день']];
+const leadTxt=b=>((LEADS.find(x=>x[0]===b)||[0,''])[1]).toLowerCase();
+const fireT=n=>new Date(n.d+'T'+n.tm+':00').getTime()-(n.b||0)*60000;
+const fmtN=n=>fmt(n.d)+' '+n.tm+(n.b?' ('+leadTxt(n.b)+')':'');
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;d.append(btn('✕',()=>d.remove()));document.body.append(d)}
+function selEl(opts,val,cb){const e=document.createElement('select');e.style.cssText='min-height:44px;font:inherit;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0 8px';
+ opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===val)o.selected=true;e.append(o)});e.onchange=()=>cb(+e.value);return e}
+function calPick(a,cur,cb){
+ const d=cur?new Date(cur+'T12:00'):new Date();let y=d.getFullYear(),m=d.getMonth();
+ const w=document.createElement('div');w.style.width='290px';const set=v=>{closePop();cb(v)};
+ const draw=()=>{w.innerHTML='';const hd=document.createElement('div');hd.style.cssText='display:flex;align-items:center;justify-content:space-between';
+  const p=btn('‹',()=>{m--;if(m<0){m=11;y--}draw()}),n=btn('›',()=>{m++;if(m>11){m=0;y++}draw()});p.style.width=n.style.width='48px';p.style.textAlign=n.style.textAlign='center';
+  hd.append(p,Object.assign(document.createElement('b'),{textContent:new Date(y,m,1).toLocaleString('ru',{month:'long',year:'numeric'})}),n);w.append(hd);
+  const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center';
+  'ПнВтСрЧтПтСбВс'.match(/../g).forEach(x=>g.append(Object.assign(document.createElement('small'),{textContent:x})));
+  const off=(new Date(y,m,1).getDay()+6)%7,cnt=new Date(y,m+1,0).getDate();for(let i=0;i<off;i++)g.append(document.createElement('i'));
+  for(let i=1;i<=cnt;i++){const v=y+'-'+pad2(m+1)+'-'+pad2(i),b=btn(i,()=>set(v),v===cur);b.style.cssText='text-align:center;padding:0;min-width:0';if(v===ymd())b.style.fontWeight='700';g.append(b)}
+  w.append(g,btn('Сегодня',()=>set(ymd())))};
+ draw();pop(a,w)}
+function askNotifPerm(){try{if(window.Android&&Android.alarmInfo){if(Android.alarmInfo()==='noperm'&&Android.reqNotif)Android.reqNotif()}else if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}}
+function remPop(a,st){
+ st=st||{d:(CUR&&CUR.due)||ymd(),h:9,m:0,b:0};
+ const w=document.createElement('div');w.style.minWidth='260px';
+ w.append(btn('Дата: '+fmt(st.d),()=>calPick(a,st.d,v=>{st.d=v;remPop(a,st)})));
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 4px';
+ row.append(selEl([...Array(24).keys()].map(h=>[h,pad2(h)]),st.h,v=>st.h=v),Object.assign(document.createElement('b'),{textContent:':'}),selEl([...Array(12).keys()].map(k=>[k*5,pad2(k*5)]),st.m,v=>st.m=v));w.append(row);
+ const r2=document.createElement('div');r2.style.margin='0 4px 6px';r2.append(selEl(LEADS,st.b,v=>st.b=v));w.append(r2);
+ w.append(btn('Добавить напоминание',()=>{const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:st.d,tm:pad2(st.h)+':'+pad2(st.m),b:st.b};
+  if(fireT(n)<=Date.now()){closePop();msgAtt('Это время уже прошло, выберите другое',0);return}
+  M.n=M.n||[];M.n.push(n);closePop();save();renderRem();syncRem();askNotifPerm()}));
+ pop(a,w)}
+function renderRem(){const a=$('#rem');a.innerHTML='';M.n=M.n||[];
+ const h=document.createElement('div');h.className='remh';h.append(Object.assign(document.createElement('span'),{innerHTML:ic('bell',18)+' <b>Напоминания</b>'}),btn('+ Добавить',e=>remPop(e.currentTarget)));a.append(h);
+ M.n.slice().sort((x,y)=>fireT(x)-fireT(y)).forEach(n=>{const c=document.createElement('div');c.className='chip2'+(fireT(n)<Date.now()?' past':'');
+  const t=document.createElement('span');t.textContent=fmtN(n);const d=btn('✕',()=>{M.n=M.n.filter(x=>x!==n);save();renderRem();syncRem()});c.append(Object.assign(document.createElement('i'),{innerHTML:ic('bell',18)}),t,d);a.append(c)});
+ try{if(M.n.length){if(window.Android&&Android.alarmInfo){const st=Android.alarmInfo();
+   if(st==='noperm'){const b=btn('Разрешить уведомления',()=>{Android.reqNotif();setTimeout(renderRem,1500)});a.append(b)}
+   else if(st==='inexact'){const sm=document.createElement('small');sm.textContent='Сейчас уведомления могут приходить с задержкой в несколько минут.';a.append(sm,btn('Включить точные уведомления',()=>Android.exactSettings()))}}
+  else{const sm=document.createElement('small');sm.textContent='Уведомления приходят, пока приложение открыто.';a.append(sm)}}}catch(e){}}
+function remList(){const out=[];S.sheets.forEach(x=>{let nq=0;x.rows.forEach((r,i)=>{const num=tf(r.task)?++nq:0;(r.inf.n||[]).forEach(n=>{
+ out.push({id:n.id,t:fireT(n),n,title:'PilotBoard · '+x.name+(num?' · №'+num:' · строка '+(i+1)),text:[r.ex,r.pr,r.task.t,r.due?'срок '+fmt(r.due):''].filter(Boolean).join(' · ')||'Напоминание по задаче'})})})});return out}
+let lastRem='';
+function syncRem(force){try{if(!window.Android||!Android.setReminders)return;const now=Date.now(),j=JSON.stringify(remList().filter(o=>o.t>now).map(o=>({id:o.id,t:o.t,title:o.title,text:o.text})));
+ if(!force&&j===lastRem)return;lastRem=j;Android.setReminders(j)}catch(e){}}
+function checkDue(){if(window.Android)return;const now=Date.now();let ch=0;remList().forEach(o=>{if(!o.n.fd&&o.t<=now&&o.t>now-864e5){o.n.fd=1;ch=1;toast('🔔 '+o.title+': '+o.text);try{if('Notification' in window&&Notification.permission==='granted')new Notification(o.title,{body:o.text})}catch(e){}}});if(ch)save()}
+setInterval(checkDue,15000);
 function growInfoSoft(){const cv=$('#mcv'),w=$('#mwrap');if(parseFloat(cv.style.height)<w.clientHeight)cv.style.height=w.clientHeight+'px'}
-function openInfo(r){M=r.inf;if(!M.f)M.f=[];selImg=null;$('#mwrap').scrollTop=0;$('#mcv').style.height='';$('#dlg').showModal();renderAtt();growInfo();renderImgs()}
+let CUR=null;
+function openInfo(r){CUR=r;M=r.inf;if(!M.f)M.f=[];selImg=null;$('#mwrap').scrollTop=0;$('#mcv').style.height='';$('#dlg').showModal();renderAtt();renderRem();growInfo();renderImgs()}
 function renderAtt(){const a=$('#att');a.innerHTML='';(M.f||[]).forEach(f=>{const c=document.createElement('div');c.className='chip2';
  if((f.type||'').startsWith('image/')){const im=document.createElement('img');im.style.cssText='height:40px;border-radius:6px';attGet(f.id,f.type).then(bl=>{if(bl)im.src=URL.createObjectURL(bl)}).catch(()=>{});c.append(im)}
  const n=document.createElement('span');n.textContent=f.name+' ('+fsz(f.size)+')';
@@ -504,7 +575,7 @@ function colorPop(a,cb){
  pop(a,w);
 }
 /* ---------- PDF ---------- */
-const used=r=>r.ex||r.pr||r.due||r.inf.s.length||(r.inf.f&&r.inf.f.length)||r.no.s.length||r.no.t||r.task.s.length||r.task.t||Object.keys(r.fill).length;
+const used=r=>r.ex||r.pr||r.due||r.inf.s.length||(r.inf.f&&r.inf.f.length)||(r.inf.n&&r.inf.n.length)||r.no.s.length||r.no.t||r.task.s.length||r.task.t||Object.keys(r.fill).length;
 function drawS(x,sc,ox,oy,u){x.lineCap=x.lineJoin='round';const K=10,mn=.5;
  for(const s of sc){x.strokeStyle=s.c;x.globalAlpha=s.h?.35:1;
   const P=[];let l=null;s.p.forEach((p,i)=>{if(!l||i===s.p.length-1||Math.hypot((p[0]-l[0])*u,(p[1]-l[1])*u)>=mn){P.push(p);l=p}});const n=P.length;
@@ -518,33 +589,33 @@ const newPg=()=>{const c=document.createElement('canvas');c.width=Math.round(124
 async function jpg(c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',PJ));return{b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}}
 async function tablePg(s,a,z,p,pg){
  const[c,x]=newPg(),M=50,tw=1140,th=130,hh=56,rh=(1754-2*M-th-hh)/25;let nq=0;const nm=s.rows.map(r=>tf(r.task)?++nq:0);
- const cw=[.062,.062,.06,.046].map(v=>v*tw);cw.push(tw-cw.reduce((u,v)=>u+v,0)-.08*tw,.08*tw);
- x.strokeStyle='#222';x.lineWidth=3;x.strokeRect(M,M,tw,1754-2*M);
+ const cw=[.062,.062,.046,.046].map(v=>v*tw);cw.push(tw-cw.reduce((u,v)=>u+v,0)-.08*tw,.08*tw);
+ x.strokeStyle='#d5dbe6';x.lineWidth=2;x.strokeRect(M,M,tw,1754-2*M);
  x.fillStyle='#888';x.font='20px sans-serif';x.textBaseline='top';x.fillText(s.name+'  ·  стр. '+p+'/'+pg,M+10,M+6);
  drawS(x,s.title.s,M,M+30,th-30);fitTxt(x,s.title.t,M+6,M+30,tw,th-30,40);
- const hy=M+th;x.lineWidth=3;x.beginPath();x.moveTo(M,hy);x.lineTo(M+tw,hy);x.moveTo(M,hy+hh);x.lineTo(M+tw,hy+hh);x.stroke();
- let cx=M;HD.forEach((h,j)=>{x.fillStyle='#222';x.textAlign='center';x.textBaseline='middle';const ln=h.split(' ');let fs=24;x.font='bold 24px sans-serif';while(fs>11&&Math.max(...ln.map(t=>x.measureText(t).width))>cw[j]-6){fs--;x.font='bold '+fs+'px sans-serif'}ln.forEach((t,li)=>x.fillText(t,cx+cw[j]/2,hy+hh/2+(li-(ln.length-1)/2)*fs*1.1));x.textAlign='left';cx+=cw[j]});
+ const hy=M+th;x.fillStyle='#f5f7fb';x.fillRect(M,hy,tw,hh);x.strokeStyle='#d5dbe6';x.lineWidth=2;x.beginPath();x.moveTo(M,hy);x.lineTo(M+tw,hy);x.moveTo(M,hy+hh);x.lineTo(M+tw,hy+hh);x.stroke();
+ let cx=M;HD.forEach((h,j)=>{x.fillStyle='#4a5368';x.textAlign='center';x.textBaseline='middle';const ln=h.split(' ');let fs=24;x.font='bold 24px sans-serif';while(fs>11&&Math.max(...ln.map(t=>x.measureText(t).width))>cw[j]-6){fs--;x.font='bold '+fs+'px sans-serif'}ln.forEach((t,li)=>x.fillText(t,cx+cw[j]/2,hy+hh/2+(li-(ln.length-1)/2)*fs*1.1));x.textAlign='left';cx+=cw[j]});
  for(let i=a;i<z;i++){
   const r=s.rows[i]||mk(),y=hy+hh+(i-a)*rh;cx=M;
   COLS.forEach((k,j)=>{
-   const q=col(r,k);if(q){x.fillStyle=BG[q]||q;x.fillRect(cx,y,cw[j],rh)}
+   const q=col(r,k);if(q){x.fillStyle=BG[q]||q;x.beginPath();if(x.roundRect)x.roundRect(cx+3,y+3,cw[j]-6,rh-6,10);else x.rect(cx+3,y+3,cw[j]-6,rh-6);x.fill()}
    x.save();x.beginPath();x.rect(cx,y,cw[j],rh);x.clip();
    if(k==='ex'||k==='pr')fitTxt(x,r[k],cx,y,cw[j],rh,26);
    else if(k==='due')fitTxt(x,r.due?fmt(r.due):'',cx,y,cw[j],rh,26);
-   else if(k==='inf'){if(r.inf.s.length)fitTxt(x,'✎',cx,y,cw[j],rh,28)}
+   else if(k==='inf'){if(r.inf.s.length||(r.inf.f&&r.inf.f.length)||(r.inf.n&&r.inf.n.length))fitTxt(x,'✎',cx,y,cw[j],rh,28)}
    else{drawS(x,r[k].s,cx,y,rh);fitTxt(x,r[k].t,cx,y,cw[j],rh,26);if(k==='no'&&S.auto!==false&&nm[i]&&!(r.no.s.length||r.no.t))fitTxt(x,String(nm[i]),cx,y,cw[j],rh,26)}
    x.restore();cx+=cw[j];
-   if(j<5){x.strokeStyle='#8a877c';x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y+rh);x.stroke();x.setLineDash([])}
+   if(j<5){x.strokeStyle='#eef0f5';x.lineWidth=1;x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y+rh);x.stroke()}
   });
-  x.strokeStyle='#8a877c';x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(M,y+rh);x.lineTo(M+tw,y+rh);x.stroke();x.setLineDash([]);
+  x.strokeStyle='#e6e9f0';x.lineWidth=1;x.beginPath();x.moveTo(M,y+rh);x.lineTo(M+tw,y+rh);x.stroke();
  }
  return jpg(c);
 }
-const infoHB=r=>44+64+32*((r.inf.f||[]).length)+16;
+const infoHB=r=>44+64+32*((r.inf.f||[]).length+(r.inf.n||[]).length)+16;
 const cbot=r=>Math.max(r.inf.s.length?bbox(r.inf.s)[3]:0,...(r.inf.f||[]).filter(f=>isImg(f)&&f.w!=null).map(f=>f.y+f.w*(f.ar||.75)),0);
 const infoH=r=>infoHB(r)+(cbot(r)>0?cbot(r)*1120+30:0)+24;
 function infoPlan(x){const pages=[],PH=1638;let cur=null,y=0;
- x.rows.forEach((r,i)=>{if(!(r.inf.s.length||(r.inf.f&&r.inf.f.length)))return;const h=infoH(r);
+ x.rows.forEach((r,i)=>{if(!(r.inf.s.length||(r.inf.f&&r.inf.f.length)||(r.inf.n&&r.inf.n.length)))return;const h=infoH(r);
   if(h>PH){const parts=Math.ceil(h/PH);for(let q=0;q<parts;q++)pages.push([{r,n:i+1,q,parts,y:0}]);cur=null;return}
   if(!cur||y+h>PH){cur=[];pages.push(cur);y=0}
   cur.push({r,n:i+1,q:0,parts:1,y});y+=h});
@@ -556,7 +627,7 @@ async function infoPg(s,items,pn,total){
  for(const it of items){const r=it.r,hb=infoHB(r),top=M+8+it.y-it.q*PH;
   x.fillStyle='#222';x.font='bold 26px sans-serif';x.textBaseline='top';x.fillText('Строка '+it.n+(r.ex?' · '+r.ex:'')+(r.pr?' · '+r.pr:'')+(r.due?' · срок '+fmt(r.due):'')+(it.parts>1?' (часть '+(it.q+1)+'/'+it.parts+')':''),M+10,top);
   drawS(x,r.task.s,M+10,top+44,50);fitTxt(x,r.task.t,M+10,top+44,1100,50,26);
-  let y=top+108;(r.inf.f||[]).forEach(f=>{x.fillStyle='#222';x.font='24px sans-serif';x.textBaseline='top';x.fillText('• '+f.name,M+10,y);y+=32});
+  let y=top+108;(r.inf.f||[]).forEach(f=>{x.fillStyle='#222';x.font='24px sans-serif';x.textBaseline='top';x.fillText('• '+f.name,M+10,y);y+=32});(r.inf.n||[]).forEach(n=>{x.fillStyle='#222';x.font='24px sans-serif';x.textBaseline='top';x.fillText('• Напоминание: '+fmtN(n),M+10,y);y+=32});
   for(const f of (r.inf.f||[]).filter(g=>isImg(g)&&g.w!=null)){try{const bl=await attGet(f.id,f.type);if(!bl)continue;const bm=await createImageBitmap(bl),w=f.w*1120,h=w*bm.height/bm.width;x.drawImage(bm,M+10+f.x*1120,top+hb+f.y*1120,w,h);if(bm.close)bm.close()}catch(e){}}
   drawS(x,r.inf.s,M+10,top+hb,1120);
   if(it.y>0){x.strokeStyle='#bbb';x.lineWidth=1;x.setLineDash([6,6]);x.beginPath();x.moveTo(M,top-8);x.lineTo(M+1140,top-8);x.stroke();x.setLineDash([])}}
@@ -647,6 +718,7 @@ const ICO={
  image:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
  close:'<path d="M6 6l12 12M18 6L6 18"/>',
  ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
  hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.5 16.1a2 2 0 0 1 2.8-2.8L8 15"/>'};
 const ic=(k,z)=>'<svg viewBox="0 0 24 24" width="'+(z||22)+'" height="'+(z||22)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+'</svg>';
 const ICM=Object.fromEntries(Object.entries({'⌨':ic('kbd'),'✒️':ic('pen'),'🖍':ic('hl'),'🧽':ic('er'),'➰':ic('lasso'),'⇅':ic('rows'),'✂':ic('cut'),'⇌':ic('align'),'↶':ic('undo'),'↷':ic('redo'),'☰':ic('list'),'🔍−':ic('zout'),'🔍+':ic('zin'),'↔':ic('fit'),'✋':ic('shield'),'✍':ic('hand'),'📄 PDF':ic('pdf')+'<span>PDF</span>','💾':ic('save')}).map(([k,v])=>[k.replace(/\uFE0F/g,''),v]));
@@ -737,15 +809,16 @@ function render(kp){
    let c;
    if(k==='no'||k==='task'){c=inkCell(r[k]);if(k==='no'&&S.auto!==false&&nums[i]&&!(r.no.s.length||r.no.t)){const bn=document.createElement('b');bn.className='an'+(String(nums[i]).length>2?' n3':'');bn.textContent=nums[i];c.append(bn)}}
    else{c=document.createElement('div');c.className='c';c.textContent=k==='inf'?((r.inf.s.length?'✎':'')+((r.inf.f&&r.inf.f.length)?'📎':'')):k==='due'?(r.due?fmt(r.due):''):r[k]}
-   c.dataset.r=i;c.dataset.c=k;if(k==='inf')c.innerHTML=(r.inf.s.length?ic('pen',18):'')+((r.inf.f&&r.inf.f.length)?ic('clip',18):'');{const q=col(r,k);c.style.background=BG[q]||q}row.append(c);
+   c.dataset.r=i;c.dataset.c=k;if(k==='inf')c.innerHTML=(r.inf.s.length?ic('pen',18):'')+((r.inf.f&&r.inf.f.length)?ic('clip',18):'')+((r.inf.n&&r.inf.n.length)?ic('bell',18):'');{const q=col(r,k);c.style.backgroundColor=BG[q]||q}row.append(c);
   });
   g.append(row);
  });
  const t=inkCell(sh().title);t.style.cssText='position:absolute;inset:0';$('#ttl').replaceChildren(t);
  Q.forEach(f=>f());tabs();document.documentElement.style.setProperty('--th',$('#top').offsetHeight+'px');window.updVS&&updVS();
 }
-let lw=0;const rs=()=>{const w=document.documentElement.clientWidth;if(w!==lw){lw=w;FIT=Math.min(1,w/1300);applyZ();render(1)}};
+let lw=0;const rs=()=>{const w=document.documentElement.clientWidth;if(w!==lw){lw=w;FIT=Math.min(1,(w-28)/1300);applyZ();render(1)}};
 modernize();addEventListener('resize',rs);rs();
+syncRem(true);
 idb.then(()=>dbGet('__S__')).then(j=>{if(!j||nat())return;const d=JSON.parse(j);if(d.sheets&&(d.ts||0)>(S.ts||0)+1000){S=d;sheetsFix();compactAll();applyZ();render()}}).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Android&&location.hostname!=='appassets.androidplatform.net')navigator.serviceWorker.register('sw.js').catch(()=>{});
